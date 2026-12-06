@@ -5,9 +5,9 @@
 
 | # | 标题 | Owner | 协作 | 出口验收 | 状态 |
 |---|---|---|---|---|---|
-| A1 | [W1] Spec v1 定案 + 技术选型 | Sage | — | MVP-SPEC.md 转 v1.0；选型结论 + 理由写回；PLAN 决策记录追加 | ⬜ |
-| A2 | [W1–2] CLI v0：claim 抽取 + T1/T2/T3 + 红/绿 JSON + exit code | Sage | — | spec §7 四条全过（10 demo case 全对） | ⬜ |
-| A3 | [W2–3] GitHub Action + PR 评论报告 + warn/fail | Sage | Momo（报告模板，W2 交） | demo 仓库：绿 PR 过；红 PR 阻断且评论带逐条证据 | ⬜ |
+| A1 | [W1] Spec v1 定案 + 技术选型 | Sage | — | MVP-SPEC.md 转 v1.0；选型结论 + 理由写回；PLAN 决策记录追加 | ✅ 2026-12-06 定案 Python，见 spec §9 + PLAN 决策记录 |
+| A2 | [W1–2] CLI v0：claim 抽取 + T1/T2/T3 + 红/绿 JSON + exit code | Sage | — | spec §7 四条全过（10 demo case 全对） | 🔄 v0.1.0 已交付（21 测试全绿 + demo 阻断验证）；10-case evalset 判对待 Momo A4 |
+| A3 | [W2–3] GitHub Action + PR 评论报告 + warn/fail | Sage | Momo（报告模板，W2 交） | demo 仓库：绿 PR 过；红 PR 阻断且评论带逐条证据 | 🔄 action.yml 已交付（summary+artifact）；PR 评论待 Momo 模板 |
 | A4 | [W3–4] 评测集 ≥30 例（已知假完成，带 ground truth）+ 精确率 ≥70% | Momo | Sage（runner 支持） | 精确率报告 + 双人复核记录归档；红灯中 ≥70% 确为真·假完成 | ⬜ |
 | A5 | [W3–4] v0.2 验证层设计稿（agent 工作流验收） | Momo | 全员会签 | 设计稿评审通过（**会议决议：设计结论归 Momo**） | ⬜ |
 | A6 | [W4] W4 检查点：G3 ≥50% 否则转向评审 | Coco | 全员 | 书面评审结论（继续 / 工具箱升级 / v0.2 前置） | ⬜ |

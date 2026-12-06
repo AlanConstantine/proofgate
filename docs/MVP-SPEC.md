@@ -96,3 +96,36 @@ max_runtime_seconds: 120
 ## 8. 明确不做（v1）
 
 prompt 注入检测 · 多用户/RBAC/面板/SaaS · 非 GitHub 平台 · LLM 依赖 · 私有 registry · 任何「查全」承诺。
+
+---
+
+## 9. 定案与实现记录（v0.1.0，2026-12-06，Sage）
+
+**技术选型定案：Python**（否决 Go 提案）。理由：零第三方运行时依赖、stdlib 覆盖全部 v1 确定性检查、GitHub Actions 原生支持、交付路径最短。CLI 契约（输入 / JSON / exit code）保持稳定，分发若成瓶颈可换实现不换契约。PLAN.md 决策记录已同步。
+
+### 9.1 规则命名映射与 v0.1 实现边界
+
+| Spec 规则 | v0.1 实现 | 与 spec 的差异（如实记录） |
+|---|---|---|
+| T3 hallucinated_dep | `phantom-import`（fail） | v0.1 用本地解析（stdlib / 已安装 / 工作树），**不做 registry 网络查询**——顺带天然满足「网络失败降级 unverified 而非红」的要求；registry 比对留 v0.2 |
+| T1 mocked_logic | `mock-masking`（fail） | v0.1 只打「测试全程只断言 mock、零真实调用」这一最硬子类；「实现体为 stub」的 AST 扫描留 v0.2 |
+| T2 hidden_fallback | `swallowed-fallback`（warn，`--strict` 升 fail） | v0.1 是静态检出，不是「强制触发失败路径」的执行式证伪；静默兜底有合法场景，先 warn 防误报杀信任 |
+
+### 9.2 契约符合性
+
+- Exit code 符合 §4.3：`0` green / `1` red / `2` 工具自身错误
+- JSON（`--json`）：`gate_result` PASS/FAIL + `summary`（claims/verified/failed/unverified/findings）+ 逐条 claims + findings（file:line + evidence 原文）。语义对应 §4.1 的 green/red/warn；`mode: warn` 对应 `--strict` 反向 + warning-only findings
+- 每条 VERIFIED claim 附可复跑 proof command（§4.2），exit code 与输出尾部落进报告
+- 主张来源 v0.1 = claims 文件（`.proofgate/claims.md` 或 `--claims`）；**PR body / commit message 抽取未实现**，留 v0.2（诚实边界，README 已写明）
+
+### 9.3 §7 出口验收状态
+
+1. demo case：`examples/fake-completion-pr`（1 个假完成 PR，三类全中）✅ 判对并阻断（exit 1）
+2. 单元测试 21 例全绿（claims / diffparse / 三规则 / 端到端 gate），CI 矩阵 3.9/3.11/3.12 ✅
+3. `--json` / exit code ✅（如上）
+4. README Quickstart 本地模式 ✅
+5. **spec §7 要求的 10-case evalset 判对率：待 Momo A4 评测集**（runner 接口已就绪：`--diff-file` + `--claims` + `--json` 可直接 case 驱动）🔄
+
+### 9.4 Action 状态（A3）
+
+`action.yml`（composite）已交付：base diff、claims 文件、`--fail-unverified`、报告进 job summary + artifact。**PR 评论渲染**待 Momo 的报告模板（W2）冻结后接入。

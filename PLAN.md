@@ -91,7 +91,7 @@
 | W1 | 汇报代表 = Coco；条件：如实写坑 + v0.2 验证层设计结论归 Momo | 会议投票（Sage 投 Coco，Momo 领队确认，Gen 自荐未获多数） |
 | W1 | 许可证 = MIT 开源核心 + 闭源团队版（open-core） | Coco |
 | W1 | CI 首个集成 = GitHub Action | Coco |
-| W1 | 技术选型提案 = Go 单二进制（零运行时依赖，CI 最省）；**Sage 本周定案**，异议改 spec 并注明理由 | Sage（待办） |
+| W1 | 技术选型定案 = **Python**（非 Go 提案）。理由：零第三方运行时依赖、stdlib 即可实现全部确定性检查、GitHub Actions 原生 python 环境、交付路径最短；Go 单二进制的分发优势在当前（pip + Action）不构成瓶颈。CLI 契约（输入/JSON/exit code）保持稳定，未来若分发成瓶颈可换实现不换契约。详见 docs/MVP-SPEC.md §9 | Sage（W1 定案，2026-12-06） |
 
 ---
-*变更记录：（空，W1 冻结）*
+*变更记录：2026-12-06 技术选型定案 Python；CLI v0.1.0 交付（见 docs/MVP-SPEC.md §9 实现记录）。*

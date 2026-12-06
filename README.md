@@ -1,5 +1,11 @@
 # ProofGate
 
+**Ship AI code only when its claims come with evidence.**
+给 AI 改动的每个「完成主张」出具可执行的证据，接进 CI 当硬闸门。
+
+> 状态：**v0.1.0 已交付** — CLI + 三类证伪检查 + proof runner + GitHub Action。
+> 项目目标 / 北极星指标 / 6 周节点 / 分工：[PLAN.md](PLAN.md) · 工程契约：[docs/MVP-SPEC.md](docs/MVP-SPEC.md) · Action 清单：[docs/ACTIONS.md](docs/ACTIONS.md)
+
 > **Boundary, first line, on purpose:** v0.1 checks *explicit claims* (checked boxes in a claims file) and three known fake-completion patterns. It does **not** claim to catch everything an AI change got wrong. A gate that overreaches and cries wolf is worse than no gate — every check here is deterministic, and every red comes with reproducible evidence.
 
 **Does this diff prove what the PR claims it did?**
@@ -86,12 +92,12 @@ See [examples/](examples/) for a full fake-completion PR that ProofGate catches.
 - **`mock-masking` is a heuristic.** It flags test functions that set up mocks and contain zero real calls. Genuinely weird tests can slip through; the check is conservative on purpose.
 - **`swallowed-fallback` warns, not blocks**, because some swallow-and-default patterns are legitimate. Escalate with `--strict`.
 - **Claims are self-reported.** ProofGate verifies claims you write down; it does not infer what the PR "meant" to do. LLM-assisted claim extraction is a planned v0.2 feature (owner: verification-layer design track).
-- False positives are the failure mode we care most about. The public eval set (a corpus of known-fake-completion PRs) and a precision target (≥70% of red lights confirmed as real fake completions before we call the gate "trustworthy") are tracked in [docs/ROADMAP.md](docs/ROADMAP.md).
+- False positives are the failure mode we care most about. The public eval set (a corpus of known-fake-completion PRs) and a precision target (≥70% of red lights confirmed as real fake completions before we call the gate "trustworthy") are tracked in [PLAN.md](PLAN.md) and [docs/ACTIONS.md](docs/ACTIONS.md).
 
 ## Roadmap
 
-See [docs/ROADMAP.md](docs/ROADMAP.md) for the 6-week plan, owners, and the acceptance bar this project must clear to stay alive (external seed teams, not vibes).
+See [PLAN.md](PLAN.md) for the 6-week plan, north-star metrics, owners, and the acceptance bar this project must clear to stay alive (external seed teams, not vibes).
 
 ## License
 
-MIT — the core checker stays open source, permanently. Hosted/team features (org policy packs, dashboards, SSO) may become commercial later; the boundary is documented in the roadmap before any code is split.
+MIT — the core checker stays open source, permanently. Hosted/team features (org policy packs, dashboards, SSO) may become commercial later; the boundary is decided and documented in [PLAN.md](PLAN.md) §2 before any code is split.
