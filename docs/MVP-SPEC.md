@@ -121,7 +121,7 @@ prompt 注入检测 · 多用户/RBAC/面板/SaaS · 非 GitHub 平台 · LLM �
 ### 9.3 §7 出口验收状态
 
 1. demo case：`examples/fake-completion-pr`（1 个假完成 PR，三类全中）✅ 判对并阻断（exit 1）
-2. 单元测试 21 例全绿（claims / diffparse / 三规则 / 端到端 gate），CI 矩阵 3.9/3.11/3.12 ✅
+2. 单元测试 21 例全绿（claims / diffparse / 三规则 / 端到端 gate），CI 矩阵 3.10/3.11/3.12 ✅
 3. `--json` / exit code ✅（如上）
 4. README Quickstart 本地模式 ✅
 5. **spec §7 要求的 10-case evalset 判对率：待 Momo A4 评测集**（runner 接口已就绪：`--diff-file` + `--claims` + `--json` 可直接 case 驱动）🔄

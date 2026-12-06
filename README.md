@@ -26,7 +26,7 @@ AI coding assistants write fast; the bottleneck moved to *verification*. Survey 
 3. **Run proof commands for real** and record exit codes.
 4. **Emit a report** (Markdown + JSON, per-claim status, exact file:line evidence) and **exit non-zero** to block CI.
 
-What it is not: an LLM reviewer, a style linter, a security scanner. No model calls, no network, no telemetry — zero runtime dependencies, Python ≥ 3.9.
+What it is not: an LLM reviewer, a style linter, a security scanner. No model calls, no network, no telemetry — zero runtime dependencies, Python ≥ 3.10 (3.9 is EOL).
 
 ## Quickstart
 

@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Acceptance gate for AI-written changes: extract completion claims, run falsifying checks for real, block CI on missing evidence."
 readme = "README.md"
 license = { text = "MIT" }
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 authors = [{ name = "proofgate contributors" }]
 keywords = ["ci", "testing", "ai", "verification", "github-actions", "code-review"]
 classifiers = [

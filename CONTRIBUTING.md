@@ -11,14 +11,14 @@ proofgate 欢迎外部贡献——外部 PR 本身是产品北极星指标之一
 ## 目录约定（2026-12-06 定案：Python 实现，见 docs/MVP-SPEC.md §9）
 
 ```
-proofgate/           # Python 包（零第三方依赖，Python >= 3.9）
+proofgate/           # Python 包（零第三方依赖，Python >= 3.10）
   claims.py          # 主张抽取（复选框 + proof 后缀）
   diffparse.py       # unified diff 解析
   checks.py          # 证伪规则引擎（phantom-import / mock-masking / swallowed-fallback）
   runner.py          # proof command 执行
   gate.py            # 编排 + JSON/Markdown 报告
   cli.py             # proofgate check 入口
- tests/               # 单元测试（unittest，CI 跑 3.9/3.11/3.12）
+ tests/               # 单元测试（unittest，CI 跑 3.10/3.11/3.12）
  examples/            # demo case（含一个被拦下的假完成 PR）
  action.yml           # GitHub Action（composite）
  .github/workflows/   # tests + dogfood 自身闸门
