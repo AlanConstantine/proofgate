@@ -1,0 +1,65 @@
+name: "proofgate"
+description: "Acceptance gate: does this diff prove what the PR claims it did?"
+author: "proofgate contributors"
+
+inputs:
+  base:
+    description: "Base ref to diff against (usually the PR base SHA)"
+    required: false
+    default: ""
+  claims-file:
+    description: "Path to claims markdown (default: .proofgate/claims.md)"
+    required: false
+    default: ".proofgate/claims.md"
+  strict:
+    description: "Treat warnings as blocking"
+    required: false
+    default: "false"
+  fail-unverified:
+    description: "Fail when a claim has no passing proof command"
+    required: false
+    default: "true"
+  python-version:
+    description: "Python version"
+    required: false
+    default: "3.11"
+
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install proofgate
+      shell: bash
+      run: python -m pip install "proofgate @ git+https://github.com/AlanConstantine/proofgate.git@v0.1.0"
+    - name: Run gate
+      shell: bash
+      env:
+        PG_BASE: ${{ inputs.base }}
+        PG_STRICT: ${{ inputs.strict }}
+        PG_FAIL_UNVERIFIED: ${{ inputs.fail-unverified }}
+      run: |
+        ARGS=()
+        [ -n "$PG_BASE" ] && ARGS+=(--base "$PG_BASE")
+        [ -f "${{ inputs.claims-file }}" ] && ARGS+=(--claims "${{ inputs.claims-file }}")
+        [ "$PG_STRICT" = "true" ] && ARGS+=(--strict)
+        [ "$PG_FAIL_UNVERIFIED" = "true" ] && ARGS+=(--fail-unverified)
+        ARGS+=(--json proofgate-report.json --md proofgate-report.md)
+        proofgate check "${ARGS[@]}"
+    - name: Append report to job summary
+      if: always()
+      shell: bash
+      run: |
+        if [ -f proofgate-report.md ]; then
+          cat proofgate-report.md >> "$GITHUB_STEP_SUMMARY"
+        fi
+    - name: Upload report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: proofgate-report
+        path: |
+          proofgate-report.md
+          proofgate-report.json
+        if-no-files-found: ignore

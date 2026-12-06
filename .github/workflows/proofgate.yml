@@ -1,0 +1,18 @@
+name: proofgate
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./  # dogfooding: this repo gates itself with proofgate
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
