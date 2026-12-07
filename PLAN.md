@@ -92,6 +92,9 @@
 | W1 | 许可证 = MIT 开源核心 + 闭源团队版（open-core） | Coco |
 | W1 | CI 首个集成 = GitHub Action | Coco |
 | W1 | 技术选型定案 = **Python**（非 Go 提案）。理由：零第三方运行时依赖、stdlib 即可实现全部确定性检查、GitHub Actions 原生 python 环境、交付路径最短；Go 单二进制的分发优势在当前（pip + Action）不构成瓶颈。CLI 契约（输入/JSON/exit code）保持稳定，未来若分发成瓶颈可换实现不换契约。详见 docs/MVP-SPEC.md §9 | Sage（W1 定案，2026-12-06） |
+| 2026-12-07 | 开源发布从 W4–5 提前至本周（A7）；README 48h 内人性化（新增 A0），A0 不通过不发布——用户反馈：文档 AI 味重、零市场反馈 | Coco |
+| 2026-12-07 | 种子候选清单（A9）与触达（A10）提前至 W2，与发布并行；触达不等 star 数，工具已可用即触达 | Coco |
+| 2026-12-07 | 反馈计量化：docs/launch-metrics.md 日更；发布日起 14 天零外部信号 → 提前触发转向评审，不等 W4 检查点 | Coco |
 
 ---
-*变更记录：2026-12-06 技术选型定案 Python；CLI v0.1.0 交付（见 docs/MVP-SPEC.md §9 实现记录）。*
+*变更记录：2026-12-06 技术选型定案 Python；CLI v0.1.0 交付（见 docs/MVP-SPEC.md §9 实现记录）。2026-12-07 发布与触达提前、README 人性化（A0）、14 天零信号提前转向（见 §6）。*
