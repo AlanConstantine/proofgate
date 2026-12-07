@@ -10,7 +10,7 @@ from typing import List, Optional
 
 from . import __version__
 from .checks import FAIL, run_all
-from .claims import Claim, extract_claims
+from .claims import Claim, extract_claims, extract_message_claims
 from .diffparse import changed_files, parse_diff
 from .runner import run_proof
 
@@ -49,6 +49,8 @@ class GateReport:
                     "index": c.index,
                     "text": c.text,
                     "proof": c.proof,
+                    "source": c.source,
+                    "confidence": c.confidence,
                     "status": c.status,
                     "proof_exit_code": c.proof_exit_code,
                 }
@@ -59,6 +61,10 @@ class GateReport:
             "changed_files": self.changed,
             "errors": self.errors,
         }
+
+
+def _norm(text: str) -> str:
+    return " ".join(text.lower().split())
 
 
 def get_diff(base: Optional[str], head: Optional[str], cwd: str) -> str:
@@ -83,9 +89,25 @@ def run_gate(
     proof_timeout: int = 600,
     strict: bool = False,
     search_paths: Optional[List[str]] = None,
+    message_text: str = "",
+    message_source: str = "commit-message",
 ) -> GateReport:
     report = GateReport(base=None, head=None)
     claims, unchecked = extract_claims(claims_text)
+
+    # Merge mined claims (commit messages / PR body). Explicit claims-file
+    # claims win on duplicates; mined ones are deduped by normalized text.
+    if message_text:
+        seen = {_norm(c.text) for c in claims}
+        for mc in extract_message_claims(message_text):
+            if _norm(mc.text) in seen:
+                continue
+            seen.add(_norm(mc.text))
+            mc.source = message_source
+            claims.append(mc)
+
+    for i, c in enumerate(claims, start=1):
+        c.index = i
     report.claims = claims
     report.unchecked = unchecked
     report.n_claims = len(claims)
@@ -144,15 +166,18 @@ def render_markdown(report: GateReport, fail_unverified: bool = False) -> str:
     if report.claims:
         lines.append("## Claims")
         lines.append("")
-        lines.append("| # | Claim | Proof command | Status |")
-        lines.append("|---|-------|---------------|--------|")
+        lines.append("| # | Claim | Source | Proof command | Status |")
+        lines.append("|---|-------|--------|---------------|--------|")
         status_icon = {"VERIFIED": "✅", "FAILED": "❌", "UNVERIFIED": "⚠️ no proof"}
         for c in report.claims:
             proof = f"`{c.proof}`" if c.proof else "—"
             st = status_icon.get(c.status, c.status)
             if c.status == "FAILED":
                 st += f" (exit {c.proof_exit_code})"
-            lines.append(f"| {c.index} | {c.text} | {proof} | {st} |")
+            src = "explicit" if c.source == "claims-file" else c.source
+            if c.confidence == "low":
+                src += " (mined)"
+            lines.append(f"| {c.index} | {c.text} | {src} | {proof} | {st} |")
         lines.append("")
     blocking = [f for f in report.findings if f["severity"] == FAIL]
     warnings = [f for f in report.findings if f["severity"] != FAIL]

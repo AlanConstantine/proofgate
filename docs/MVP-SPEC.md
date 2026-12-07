@@ -116,7 +116,7 @@ prompt 注入检测 · 多用户/RBAC/面板/SaaS · 非 GitHub 平台 · LLM �
 - Exit code 符合 §4.3：`0` green / `1` red / `2` 工具自身错误
 - JSON（`--json`）：`gate_result` PASS/FAIL + `summary`（claims/verified/failed/unverified/findings）+ 逐条 claims + findings（file:line + evidence 原文）。语义对应 §4.1 的 green/red/warn；`mode: warn` 对应 `--strict` 反向 + warning-only findings
 - 每条 VERIFIED claim 附可复跑 proof command（§4.2），exit code 与输出尾部落进报告
-- 主张来源 v0.1 = claims 文件（`.proofgate/claims.md` 或 `--claims`）；**PR body / commit message 抽取未实现**，留 v0.2（诚实边界，README 已写明）
+- 主张来源：claims 文件（`.proofgate/claims.md` 或 `--claims`）+ **commit message 挖掘（2026-12-07 已实现：`--base` 模式下自动扫区间内 commit，中英动词启发式，`--no-message-claims` 可关）+ `--pr-body <file>`**。挖掘出的主张标 `source=commit-message/pr-body`、`confidence=low`，永远不直接打红，只进 unverified 清单要求人工确认或 `--fail-unverified` 要证据——精确率优先的设计不变。完整 PR body 自动拉取（API）留 Action 侧 v0.2。
 
 ### 9.3 §7 出口验收状态
 

@@ -6,7 +6,7 @@
 > 状态：**v0.1.0 已交付** — CLI + 三类证伪检查 + proof runner + GitHub Action。
 > 项目目标 / 北极星指标 / 6 周节点 / 分工：[PLAN.md](PLAN.md) · 工程契约：[docs/MVP-SPEC.md](docs/MVP-SPEC.md) · Action 清单：[docs/ACTIONS.md](docs/ACTIONS.md)
 
-> **Boundary, first line, on purpose:** v0.1 checks *explicit claims* (checked boxes in a claims file) and three known fake-completion patterns. It does **not** claim to catch everything an AI change got wrong. A gate that overreaches and cries wolf is worse than no gate — every check here is deterministic, and every red comes with reproducible evidence.
+> **Boundary, first line, on purpose:** v0.1 checks *explicit claims* (checked boxes, plus completion verbs mined from commit messages and PR body text) and three known fake-completion patterns. It does **not** claim to catch everything an AI change got wrong. A gate that overreaches and cries wolf is worse than no gate — every check here is deterministic, and every red comes with reproducible evidence.
 
 **Does this diff prove what the PR claims it did?**
 
@@ -14,7 +14,7 @@ AI coding assistants write fast; the bottleneck moved to *verification*. Survey 
 
 ## What it does
 
-1. **Extract completion claims** — checked boxes (`- [x] ...`) from your PR description or `.proofgate/claims.md`. Each claim can carry a proof command: `- [x] Add retry -> proof: pytest tests/test_http.py -q`.
+1. **Extract completion claims** — checked boxes (`- [x] ...`) from your PR description or `.proofgate/claims.md`, plus completion verbs mined from commit messages and (optionally) PR body text. Mined claims never turn a gate red on their own; they surface as *unverified, show me the evidence*. Each explicit claim can carry a proof command: `- [x] Add retry -> proof: pytest tests/test_http.py -q`.
 2. **Run falsifying static checks** on the diff — the three classic "AI said done, reality says no" patterns:
 
 | Check | Pattern | Severity |

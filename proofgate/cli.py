@@ -5,7 +5,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
+from typing import Optional
 
 from . import __version__
 from .gate import get_diff, render_markdown, run_gate
@@ -40,6 +42,24 @@ def load_diff_text(args) -> str:
     return get_diff(args.base, args.head, args.cwd or os.getcwd())
 
 
+def get_commit_messages(base: Optional[str], head: Optional[str], cwd: str) -> str:
+    """Commit messages in range, for claim mining (skipped in --diff-file mode)."""
+    args = ["git", "log", "--no-merges", "--format=%B"]
+    if base and head:
+        args += [f"{base}..{head}"]
+    elif base:
+        args += [f"{base}..HEAD"]
+    else:
+        return ""
+    try:
+        proc = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    if proc.returncode != 0:
+        return ""
+    return proc.stdout
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(
         prog="proofgate",
@@ -52,6 +72,9 @@ def main(argv=None) -> int:
     c.add_argument("--base", help="git base ref (e.g. origin/main or a SHA)")
     c.add_argument("--head", help="git head ref (default: working tree)")
     c.add_argument("--claims", help="claims file path, or '-' for stdin")
+    c.add_argument("--pr-body", help="file with PR description; mined for completion claims")
+    c.add_argument("--no-message-claims", action="store_true",
+                   help="do not mine claims from commit messages in range")
     c.add_argument("--diff-file", help="read diff from file instead of git, '-' for stdin")
     c.add_argument("--cwd", help="directory to run in (default: current)")
     c.add_argument("--no-proofs", action="store_true",
@@ -76,6 +99,22 @@ def main(argv=None) -> int:
         print(f"proofgate: {e}", file=sys.stderr)
         return 2
 
+    # Mine claims beyond the explicit claims file:
+    # 1) commit messages in the diff range (local git mode only)
+    message_text = ""
+    if not args.no_message_claims and not (args.diff_file):
+        message_text = get_commit_messages(args.base, args.head, cwd)
+    message_source = "commit-message"
+    # 2) PR body file (Action mode supplies this)
+    pr_body_text = ""
+    if args.pr_body:
+        try:
+            with open(args.pr_body, encoding="utf-8") as f:
+                pr_body_text = f.read()
+        except OSError as e:
+            print(f"proofgate: cannot read --pr-body: {e}", file=sys.stderr)
+            return 2
+
     report = run_gate(
         claims_text=claims_text,
         diff_text=diff_text,
@@ -84,7 +123,35 @@ def main(argv=None) -> int:
         proof_timeout=args.proof_timeout,
         strict=args.strict,
         search_paths=[cwd] + args.search_path,
+        message_text=message_text,
+        message_source=message_source,
     )
+    # PR-body claims are appended in a second pass so explicit claims keep indexes
+    if pr_body_text:
+        from .gate import _norm
+        from .claims import extract_message_claims as _emc
+        seen = {_norm(c.text) for c in report.claims}
+        for mc in _emc(pr_body_text):
+            if _norm(mc.text) in seen:
+                continue
+            seen.add(_norm(mc.text))
+            mc.source = "pr-body"
+            # run its proof if attached, same rules as file claims
+            if mc.proof and not args.no_proofs:
+                from .runner import run_proof
+                result = run_proof(mc.proof, cwd=cwd, timeout=args.proof_timeout)
+                mc.proof_exit_code = result.exit_code
+                mc.proof_output_tail = result.output_tail
+                mc.status = "VERIFIED" if result.exit_code == 0 else "FAILED"
+            report.claims.append(mc)
+    for i, c in enumerate(report.claims, start=1):
+        c.index = i
+    report.n_claims = len(report.claims)
+    report.n_verified = sum(1 for c in report.claims if c.status == "VERIFIED")
+    report.n_failed = sum(1 for c in report.claims if c.status == "FAILED")
+    report.n_unverified = sum(1 for c in report.claims if c.status == "UNVERIFIED")
+    if report.n_failed > 0:
+        report.gate_result = "FAIL"
     md = render_markdown(report, fail_unverified=args.fail_unverified)
     print(md)
 
