@@ -17,6 +17,8 @@ python3 -m proofgate check \
   --fail-unverified --no-proofs
 ```
 
+`--no-proofs` 是演示专用开关：它跳过 proof 命令执行，只跑静态检查。在你自己的仓库里去掉它，给 claim 配上真实可跑的 proof 命令，闸门才会去验证「做完」本身。
+
 下面这段是真跑出来的，退出码 1：
 
 ```text
