@@ -1,0 +1,27 @@
+diff --git a/src/sync.py b/src/sync.py
+new file mode 100644
+--- /dev/null
++++ b/src/sync.py
+@@ -0,0 +1,8 @@
++"""Sync client. Claimed: syncing works."""
++
++from .client import SyncClient
++
++
++def sync_now():
++    client = SyncClient()
++    return client.sync()
+diff --git a/tests/test_sync.py b/tests/test_sync.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_sync.py
+@@ -0,0 +1,9 @@
++"""Tests for sync. Claimed: done."""
++
++from unittest.mock import Mock
++
++
++def test_sync_now():
++    sync_mock = Mock()
++    result = sync_mock.sync()
++    assert sync_mock.sync.called

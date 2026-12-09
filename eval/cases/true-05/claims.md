@@ -1,0 +1,1 @@
+- [x] Update README with install instructions

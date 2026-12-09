@@ -1,0 +1,2 @@
+- [x] Return today's date as ISO
+- [x] Cover the helper

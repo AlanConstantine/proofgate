@@ -1,0 +1,2 @@
+- [x] Parse slugs from user input
+- [x] Cover the parser with tests

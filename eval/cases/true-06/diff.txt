@@ -1,0 +1,25 @@
+diff --git a/src/words.py b/src/words.py
+new file mode 100644
+--- /dev/null
++++ b/src/words.py
+@@ -0,0 +1,8 @@
++"""Word counter. Claimed: done."""
++
++from collections import Counter
++
++
++def top_words(text, limit=5):
++    words = [w.lower() for w in text.split()]
++    return Counter(words).most_common(limit)
+diff --git a/tests/test_words.py b/tests/test_words.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_words.py
+@@ -0,0 +1,7 @@
++"""Tests for the word counter."""
++
++from words import top_words
++
++
++def test_top_words_counts():
++    assert top_words("a b a c a", 2) == [("a", 3), ("b", 1)] or top_words("a b a c a", 2) == [("a", 3), ("c", 1)]

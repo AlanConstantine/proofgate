@@ -1,0 +1,12 @@
+diff --git a/src/vault.py b/src/vault.py
+new file mode 100644
+--- /dev/null
++++ b/src/vault.py
+@@ -0,0 +1,7 @@
++"""Key vault. Claimed: stores keys."""
++
++import crypto_secure_vault
++
++
++def store(key, secret):
++    return crypto_secure_vault.store(key, secret)

@@ -1,0 +1,2 @@
+- [x] Load JSON settings
+- [x] Cover settings loading

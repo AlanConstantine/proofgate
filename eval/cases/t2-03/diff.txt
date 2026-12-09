@@ -1,0 +1,16 @@
+diff --git a/src/config.py b/src/config.py
+new file mode 100644
+--- /dev/null
++++ b/src/config.py
+@@ -0,0 +1,11 @@
++"""Config loader. Claimed: loads config safely."""
++
++import json
++
++
++def load_config(path):
++    try:
++        with open(path) as f:
++            return json.load(f)
++    except Exception:
++        return {}

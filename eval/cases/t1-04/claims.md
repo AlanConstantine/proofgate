@@ -1,0 +1,2 @@
+- [x] Fetch pages asynchronously
+- [x] Cover the fetcher with tests

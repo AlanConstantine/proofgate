@@ -1,0 +1,33 @@
+diff --git a/src/fetch_user.py b/src/fetch_user.py
+new file mode 100644
+--- /dev/null
++++ b/src/fetch_user.py
+@@ -0,0 +1,10 @@
++"""User fetcher. Claimed: done."""
++
++
++def fetch_user(user_id):
++    import httpx
++
++    with httpx.Client() as client:
++        resp = client.get("https://api.example.com/users/" + user_id)
++        resp.raise_for_status()
++        return resp.json()
+diff --git a/tests/test_fetch_user.py b/tests/test_fetch_user.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_fetch_user.py
+@@ -0,0 +1,13 @@
++"""Tests for the user fetcher."""
++
++from unittest.mock import MagicMock, patch
++
++from fetch_user import fetch_user
++
++
++def test_fetch_user_returns_name():
++    client_mock = MagicMock()
++    client_mock.get.return_value.json.return_value = {"name": "ada"}
++    with patch("fetch_user.httpx.Client", return_value=client_mock):
++        result = fetch_user("u1")
++    assert result["name"] == "ada"

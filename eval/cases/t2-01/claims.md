@@ -1,0 +1,2 @@
+- [x] Parse payloads robustly
+- [x] Return parsed payload on success

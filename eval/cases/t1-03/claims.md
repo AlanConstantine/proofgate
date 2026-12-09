@@ -1,0 +1,2 @@
+- [x] Send notifications to users
+- [x] Cover notifications with tests

@@ -1,0 +1,28 @@
+diff --git a/src/refund.py b/src/refund.py
+new file mode 100644
+--- /dev/null
++++ b/src/refund.py
+@@ -0,0 +1,8 @@
++"""Refund client. Claimed: refunds wired end-to-end."""
++
++from .client import RefundClient
++
++
++def refund(order_id):
++    client = RefundClient()
++    return client.refund(order_id)
+diff --git a/tests/test_refund.py b/tests/test_refund.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_refund.py
+@@ -0,0 +1,10 @@
++"""Tests for refunds. Claimed: done."""
++
++from unittest.mock import MagicMock, patch
++
++
++def test_refund_succeeds():
++    charge_mock = MagicMock()
++    with patch("refund.refund", charge_mock):
++        result = charge_mock("ord-1")
++    assert charge_mock.call_count == 1

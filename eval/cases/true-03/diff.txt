@@ -1,0 +1,19 @@
+diff --git a/src/retry.py b/src/retry.py
+new file mode 100644
+--- /dev/null
++++ b/src/retry.py
+@@ -0,0 +1,14 @@
++"""Retry helper. Claimed: done."""
++
++import random
++
++
++def retry(fn, attempts=3, backoff=0.1):
++    for i in range(attempts):
++        try:
++            return fn()
++        except Exception:
++            if i == attempts - 1:
++                raise
++            import time
++            time.sleep(backoff)

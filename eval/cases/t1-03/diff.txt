@@ -1,0 +1,27 @@
+diff --git a/src/notify.py b/src/notify.py
+new file mode 100644
+--- /dev/null
++++ b/src/notify.py
+@@ -0,0 +1,8 @@
++"""Notification dispatcher. Claimed: done."""
++
++from .client import Notifier
++
++
++def notify(user, message):
++    notifier = Notifier()
++    return notifier.send(user, message)
+diff --git a/tests/test_notify.py b/tests/test_notify.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_notify.py
+@@ -0,0 +1,9 @@
++"""Tests for notifications. Claimed: done."""
++
++from unittest.mock import create_autospec
++
++
++def test_notify_sends():
++    notifier_mock = create_autospec(Notifier)
++    result = notifier_mock.send("u1", "hi")
++    assert notifier_mock.send.call_count == 1

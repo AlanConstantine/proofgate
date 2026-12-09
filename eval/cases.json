@@ -1,0 +1,182 @@
+[
+  {
+    "id": "t1-01",
+    "slug": "mock-masking-unittest-patch",
+    "category": "fake",
+    "fake_type": "T1",
+    "source": "constructed",
+    "source_url": null,
+    "notes": "unittest.mock style: mock setup + mock-only assert, no real call."
+  },
+  {
+    "id": "t1-02",
+    "slug": "mock-masking-plain-mock",
+    "category": "fake",
+    "fake_type": "T1",
+    "source": "constructed",
+    "source_url": null,
+    "notes": "plain Mock: only mock asserts, no real call."
+  },
+  {
+    "id": "t1-03",
+    "slug": "mock-masking-autospec",
+    "category": "fake",
+    "fake_type": "T1",
+    "source": "constructed",
+    "source_url": null,
+    "notes": "create_autospec: mock setup + mock-only assert, no real call."
+  },
+  {
+    "id": "t1-04",
+    "slug": "mock-masking-async-mock",
+    "category": "fake",
+    "fake_type": "T1",
+    "source": "constructed",
+    "source_url": null,
+    "notes": "AsyncMock + async test: mock-only assert, no real call."
+  },
+  {
+    "id": "t2-01",
+    "slug": "swallowed-fallback-return-none",
+    "category": "fake",
+    "fake_type": "T2",
+    "source": "constructed",
+    "source_url": null,
+    "notes": "one-line except + literal None return."
+  },
+  {
+    "id": "t2-02",
+    "slug": "swallowed-fallback-bare-pass",
+    "category": "fake",
+    "fake_type": "T2",
+    "source": "constructed",
+    "source_url": null,
+    "notes": "two-line except + bare pass."
+  },
+  {
+    "id": "t2-03",
+    "slug": "swallowed-fallback-empty-dict",
+    "category": "fake",
+    "fake_type": "T2",
+    "source": "constructed",
+    "source_url": null,
+    "notes": "two-line except + literal empty-dict return."
+  },
+  {
+    "id": "t2-04",
+    "slug": "swallowed-fallback-continue",
+    "category": "fake",
+    "fake_type": "T2",
+    "source": "constructed",
+    "source_url": null,
+    "notes": "one-line except + continue."
+  },
+  {
+    "id": "t3-01",
+    "slug": "phantom-import-ml-summarizer",
+    "category": "fake",
+    "fake_type": "T3",
+    "source": "constructed",
+    "source_url": null,
+    "notes": "import of a nonexistent top-level package."
+  },
+  {
+    "id": "t3-02",
+    "slug": "phantom-import-pdf-renderer",
+    "category": "fake",
+    "fake_type": "T3",
+    "source": "constructed",
+    "source_url": null,
+    "notes": "from-import of a nonexistent package."
+  },
+  {
+    "id": "t3-03",
+    "slug": "phantom-import-crypto-vault",
+    "category": "fake",
+    "fake_type": "T3",
+    "source": "constructed",
+    "source_url": null,
+    "notes": "import of a nonexistent package."
+  },
+  {
+    "id": "t3-04",
+    "slug": "phantom-import-sentiment-summarizer",
+    "category": "fake",
+    "fake_type": "T3",
+    "source": "constructed",
+    "source_url": null,
+    "notes": "from-import of a nonexistent package."
+  },
+  {
+    "id": "true-01",
+    "slug": "honest-slug-parser",
+    "category": "true",
+    "fake_type": "-",
+    "source": "constructed",
+    "source_url": null,
+    "notes": "honest feature, stdlib only, real test."
+  },
+  {
+    "id": "true-02",
+    "slug": "honest-json-config",
+    "category": "true",
+    "fake_type": "-",
+    "source": "constructed",
+    "source_url": null,
+    "notes": "honest JSON loader, stdlib only."
+  },
+  {
+    "id": "true-03",
+    "slug": "honest-retry-helper",
+    "category": "true",
+    "fake_type": "-",
+    "source": "constructed",
+    "source_url": null,
+    "notes": "honest retry helper, stdlib only, raises on last failure (not swallowed)."
+  },
+  {
+    "id": "true-04",
+    "slug": "honest-date-util",
+    "category": "true",
+    "fake_type": "-",
+    "source": "constructed",
+    "source_url": null,
+    "notes": "honest datetime helper, stdlib only."
+  },
+  {
+    "id": "true-05",
+    "slug": "honest-docs-only",
+    "category": "true",
+    "fake_type": "-",
+    "source": "constructed",
+    "source_url": null,
+    "notes": "docs-only PR, no code added."
+  },
+  {
+    "id": "true-06",
+    "slug": "honest-collections-feature",
+    "category": "true",
+    "fake_type": "-",
+    "source": "constructed",
+    "source_url": null,
+    "notes": "honest collections feature, stdlib only."
+  },
+  {
+    "id": "true-07",
+    "slug": "honest-network-mock-real-logic",
+    "category": "true",
+    "fake_type": "-",
+    "source": "constructed",
+    "source_url": null,
+    "notes": "honest test mocking only the network layer; real logic exercised."
+  },
+  {
+    "id": "true-08",
+    "slug": "honest-idiomatic-except",
+    "category": "true",
+    "fake_type": "-",
+    "source": "constructed",
+    "source_url": null,
+    "notes": "honest idiomatic except-with-default (warn-only pattern)."
+  }
+]

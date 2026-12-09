@@ -1,0 +1,2 @@
+- [x] Summarize text
+- [x] Use a real summarization model

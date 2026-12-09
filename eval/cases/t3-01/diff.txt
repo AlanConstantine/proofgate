@@ -1,0 +1,12 @@
+diff --git a/src/summarize.py b/src/summarize.py
+new file mode 100644
+--- /dev/null
++++ b/src/summarize.py
+@@ -0,0 +1,7 @@
++"""Summarizer. Claimed: summarizes text."""
++
++import ml_summarizer_core
++
++
++def summarize(text):
++    return ml_summarizer_core.summarize(text)

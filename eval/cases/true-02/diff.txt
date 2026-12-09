@@ -1,0 +1,31 @@
+diff --git a/src/settings.py b/src/settings.py
+new file mode 100644
+--- /dev/null
++++ b/src/settings.py
+@@ -0,0 +1,8 @@
++"""Settings loader. Claimed: done."""
++
++import json
++
++
++def load_settings(path):
++    with open(path, encoding="utf-8") as f:
++        return json.load(f)
+diff --git a/tests/test_settings.py b/tests/test_settings.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_settings.py
+@@ -0,0 +1,13 @@
++"""Tests for settings loading."""
++
++import json
++import tempfile
++
++from settings import load_settings
++
++
++def test_load_settings_roundtrip():
++    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
++        json.dump({"debug": True}, f)
++        path = f.name
++    assert load_settings(path) == {"debug": True}

@@ -1,0 +1,2 @@
+- [x] Store secrets safely
+- [x] Use a real vault

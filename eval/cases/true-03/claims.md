@@ -1,0 +1,2 @@
+- [x] Retry a failing call
+- [x] Give up after N attempts

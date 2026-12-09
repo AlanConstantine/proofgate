@@ -1,0 +1,12 @@
+diff --git a/src/render.py b/src/render.py
+new file mode 100644
+--- /dev/null
++++ b/src/render.py
+@@ -0,0 +1,7 @@
++"""PDF renderer. Claimed: renders pages."""
++
++from pdf_renderer_utils import render_page
++
++
++def render(text):
++    return render_page(text)

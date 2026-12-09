@@ -1,0 +1,2 @@
+- [x] Parse JSON input
+- [x] Return None on invalid JSON

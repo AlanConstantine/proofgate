@@ -1,0 +1,27 @@
+diff --git a/src/dates.py b/src/dates.py
+new file mode 100644
+--- /dev/null
++++ b/src/dates.py
+@@ -0,0 +1,8 @@
++"""Date helpers. Claimed: done."""
++
++from datetime import datetime
++
++
++def today_iso(now=None):
++    now = now or datetime.now()
++    return now.strftime("%Y-%m-%d")
+diff --git a/tests/test_dates.py b/tests/test_dates.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_dates.py
+@@ -0,0 +1,9 @@
++"""Tests for date helpers."""
++
++from datetime import datetime
++
++from dates import today_iso
++
++
++def test_today_iso_format():
++    assert today_iso(datetime(2026, 12, 9, 10, 30)) == "2026-12-09"

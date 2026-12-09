@@ -1,0 +1,2 @@
+- [x] Poll every item
+- [x] Survive item failures

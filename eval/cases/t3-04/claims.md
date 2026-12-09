@@ -1,0 +1,2 @@
+- [x] Analyze sentiment
+- [x] Use a real summarizer

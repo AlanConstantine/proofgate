@@ -1,0 +1,2 @@
+- [x] Sync now on demand
+- [x] Handle sync failures gracefully

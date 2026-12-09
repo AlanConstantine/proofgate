@@ -1,0 +1,2 @@
+- [x] Load config from disk
+- [x] Fall back to empty config

@@ -1,0 +1,2 @@
+- [x] Fetch a user by id
+- [x] Cover the fetcher

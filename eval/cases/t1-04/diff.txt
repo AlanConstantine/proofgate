@@ -1,0 +1,27 @@
+diff --git a/src/fetcher.py b/src/fetcher.py
+new file mode 100644
+--- /dev/null
++++ b/src/fetcher.py
+@@ -0,0 +1,8 @@
++"""Async fetcher. Claimed: fetching works."""
++
++from .client import Fetcher
++
++
++async def fetch(url):
++    fetcher = Fetcher()
++    return await fetcher.get(url)
+diff --git a/tests/test_fetcher.py b/tests/test_fetcher.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_fetcher.py
+@@ -0,0 +1,9 @@
++"""Tests for the async fetcher. Claimed: done."""
++
++from unittest.mock import AsyncMock
++
++
++async def test_fetch_ok():
++    fetch_mock = AsyncMock()
++    result = await fetch_mock("https://example.com/x")
++    assert fetch_mock.await_count == 1

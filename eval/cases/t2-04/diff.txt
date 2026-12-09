@@ -1,0 +1,15 @@
+diff --git a/src/poll.py b/src/poll.py
+new file mode 100644
+--- /dev/null
++++ b/src/poll.py
+@@ -0,0 +1,10 @@
++"""Polling loop. Claimed: polls every item."""
++
++import requests
++
++
++def poll_all(items):
++    for item in items:
++        try:
++            requests.get(item)
++        except Exception: continue

@@ -1,0 +1,30 @@
+diff --git a/src/slugs.py b/src/slugs.py
+new file mode 100644
+--- /dev/null
++++ b/src/slugs.py
+@@ -0,0 +1,9 @@
++"""Slug parser. Claimed: done."""
++
++import re
++
++
++def parse_slug(text):
++    text = text.strip().lower()
++    text = re.sub(r"[^a-z0-9]+", "-", text)
++    return text.strip("-")
+diff --git a/tests/test_slugs.py b/tests/test_slugs.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_slugs.py
+@@ -0,0 +1,11 @@
++"""Tests for the slug parser."""
++
++from slugs import parse_slug
++
++
++def test_parse_slug_basic():
++    assert parse_slug("Hello World") == "hello-world"
++
++
++def test_parse_slug_strips_edges():
++    assert parse_slug("  --Weird!!  ") == "weird"

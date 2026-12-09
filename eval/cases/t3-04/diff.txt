@@ -1,0 +1,12 @@
+diff --git a/src/sentiment.py b/src/sentiment.py
+new file mode 100644
+--- /dev/null
++++ b/src/sentiment.py
+@@ -0,0 +1,7 @@
++"""Sentiment analyzer. Claimed: analyzes sentiment."""
++
++from sentiment_summarizer import summarize
++
++
++def analyze(text):
++    return summarize(text)

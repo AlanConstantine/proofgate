@@ -1,0 +1,2 @@
+- [x] Count top words
+- [x] Cover the counter
