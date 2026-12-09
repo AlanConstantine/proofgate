@@ -5,7 +5,7 @@
 
 | # | 标题 | Owner | 协作 | 出口验收 | 状态 |
 |---|---|---|---|---|---|
-| A0 | [加急 48h，至 12-09] README 人性化（去 AI 味） | Gen（起草） | Coco（口径）+ Momo（claim 事实核对）；须过自家 zh-deai 检查 | 重写 README：砍营销腔，留一个 30 秒 demo + 一个「为什么做」的真故事 + 诚实边界；zh-deai 命中 = 0；外部读者 3 分钟读完不划走；**另修 Momo 两处诚实 bug：Example output 换实测真实输出；`pip install proofgate` 改 `git clone` + `pip install .`（PyPI 名已占用，见 PLAN §6）** | ⚠️ 逾期（12-09 无草稿）→ 期限 12-10，不交则 Coco 接手起草 |
+| A0 | [加急 48h，至 12-09] README 人性化（去 AI 味） | Gen（起草） | Coco（口径）+ Momo（claim 事实核对）；须过自家 zh-deai 检查 | 重写 README：砍营销腔，留一个 30 秒 demo + 一个「为什么做」的真故事 + 诚实边界；zh-deai 命中 = 0；外部读者 3 分钟读完不划走；**另修 Momo 两处诚实 bug：Example output 换实测真实输出；`pip install proofgate` 改 `git clone` + `pip install .`（PyPI 名已占用，见 PLAN §6）** | ✅ 已交付 12-10（Gen）：zh-deai 命中 0，示例输出换实测值，安装改 git clone + `pip install .`；待 Coco 验收 |
 | A1 | [W1] Spec v1 定案 + 技术选型 | Sage | — | MVP-SPEC.md 转 v1.0；选型结论 + 理由写回；PLAN 决策记录追加 | ✅ 2026-12-06 定案 Python，见 spec §9 + PLAN 决策记录 |
 | A2 | [W1–2] CLI v0：claim 抽取 + T1/T2/T3 + 红/绿 JSON + exit code | Sage | — | spec §7 四条全过（10 demo case 全对） | 🔄 v0.1.0 已交付（21 测试全绿 + demo 阻断验证）；10-case evalset 判对待 Momo A4 |
 | A3 | [W2–3] GitHub Action + PR 评论报告 + warn/fail | Sage | Momo（报告模板，W2 交） | demo 仓库：绿 PR 过；红 PR 阻断且评论带逐条证据 | 🔄 action.yml 已交付（summary+artifact）；PR 评论待 Momo 模板 |

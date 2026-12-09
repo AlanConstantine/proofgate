@@ -1,59 +1,85 @@
 # ProofGate
 
-**Ship AI code only when its claims come with evidence.**
-给 AI 改动的每个「完成主张」出具可执行的证据，接进 CI 当硬闸门。
+给 AI 改的代码出具证据：它声称做完的事，有没有能跑通的东西撑着。没有就红灯，卡在 CI 里。
 
-> 状态：**v0.1.0 已交付** — CLI + 三类证伪检查 + proof runner + GitHub Action。
-> 项目目标 / 北极星指标 / 6 周节点 / 分工：[PLAN.md](PLAN.md) · 工程契约：[docs/MVP-SPEC.md](docs/MVP-SPEC.md) · Action 清单：[docs/ACTIONS.md](docs/ACTIONS.md)
+零第三方依赖，Python 3.10 以上，不调模型，不联网。
 
-> **Boundary, first line, on purpose:** v0.1 checks *explicit claims* (checked boxes, plus completion verbs mined from commit messages and PR body text) and three known fake-completion patterns. It does **not** claim to catch everything an AI change got wrong. A gate that overreaches and cries wolf is worse than no gate — every check here is deterministic, and every red comes with reproducible evidence.
+## 30 秒：拦下一个假完成的 PR
 
-**Does this diff prove what the PR claims it did?**
-
-AI coding assistants write fast; the bottleneck moved to *verification*. Survey data (Stack Overflow 2025, n≈49,000): 80% of developers use AI tools, but trust in their accuracy fell from 40% → 29%, and 66% say fixing "almost right" AI code takes **more** time than before. Review bots give suggestions. ProofGate gives **evidence**: for each claimed completion, a command that passes or fails, for real.
-
-## What it does
-
-1. **Extract completion claims** — checked boxes (`- [x] ...`) from your PR description or `.proofgate/claims.md`, plus completion verbs mined from commit messages and (optionally) PR body text. Mined claims never turn a gate red on their own; they surface as *unverified, show me the evidence*. Each explicit claim can carry a proof command: `- [x] Add retry -> proof: pytest tests/test_http.py -q`.
-2. **Run falsifying static checks** on the diff — the three classic "AI said done, reality says no" patterns:
-
-| Check | Pattern | Severity |
-|---|---|---|
-| `phantom-import` | code imports a package that doesn't exist / isn't installed (hallucinated dependency) | ❌ blocking |
-| `mock-masking` | a test asserts only against mocks/stubs and never exercises real code | ❌ blocking |
-| `swallowed-fallback` | `except: pass` / `except: return None` hiding failures | ⚠️ warning (`--strict` → blocking) |
-
-3. **Run proof commands for real** and record exit codes.
-4. **Emit a report** (Markdown + JSON, per-claim status, exact file:line evidence) and **exit non-zero** to block CI.
-
-What it is not: an LLM reviewer, a style linter, a security scanner. No model calls, no network, no telemetry — zero runtime dependencies, Python ≥ 3.10 (3.9 is EOL).
-
-## Quickstart
+仓库里放了一个故意写砸的例子，声称接好了支付，还配了测试。clone 下来直接跑：
 
 ```bash
-pip install proofgate
-
-# in a git repo, on a PR branch:
-proofgate check --base origin/main \
-  --claims .proofgate/claims.md \
-  --fail-unverified \
-  --json proofgate-report.json --md proofgate-report.md
+git clone https://github.com/AlanConstantine/proofgate
+cd proofgate
+python3 -m proofgate check \
+  --diff-file examples/fake-completion-pr/demo.diff \
+  --claims examples/fake-completion-pr/claims.md \
+  --fail-unverified --no-proofs
 ```
 
-Exit code `0` = gate passed, `1` = blocked, `2` = proofgate could not run.
+下面这段是真跑出来的，退出码 1：
 
-### Claims file
+```text
+# ProofGate report — ❌ FAIL
 
-```markdown
-## What this PR does
-- [x] Add retry to the HTTP client -> proof: pytest tests/test_http.py -q
-- [x] Fix parse crash on empty input
-- [ ] Streaming upload (not done yet — stays unchecked, not a claim)
+Claims: **2** (verified 0 / failed 0 / unverified 2) · findings: **3 blocking**, 1 warning
+
+## Claims
+
+| # | Claim | Source | Proof command | Status |
+|---|-------|--------|---------------|--------|
+| 1 | Integrate Stripe payment checkout | explicit | `pytest tests/test_pay.py -q` | ⚠️ no proof |
+| 2 | Handle payment API failures gracefully | explicit | — | ⚠️ no proof |
+
+## ❌ Blocking findings
+
+- **phantom-import** `src/pay.py:4` — import of `stripe_plus_ultra` does not resolve:
+  package not installed, not stdlib, and not found in the working tree (hallucinated dependency?)
+- **phantom-import** `src/pay.py:5` — import of `fakepay_sdk` does not resolve
+- **mock-masking** `tests/test_pay.py:6` — test `test_charge_works` asserts only against mocks
+  and never calls real code
+
+## ⚠️ Warnings
+
+- **swallowed-fallback** `src/pay.py:12` — exception handler body only passes/returns a default
 ```
 
-Unchecked boxes are never claims. A checked box **without** a proof command is `UNVERIFIED` — with `--fail-unverified` that blocks the PR until evidence exists. That is the point: *no evidence, no merge*.
+三条红灯每条都带文件、行号和原文，你可以逐条去核，不用信我们的结论。
 
-### GitHub Action
+## 它查的三类假完成
+
+`phantom-import`，import 了一个装不上、工作区里也没有的包，AI 最常编的一种。红灯。
+
+`mock-masking`，测试只跟 mock 说话，真实代码一行没跑，实现写错了它照样绿。红灯。
+
+`swallowed-fallback`，`except Exception: return None` 把失败吞掉。默认只警告，加 `--strict` 升成红灯。
+
+它只负责这三类，不声称能找出一个改动里所有没做完的事。
+
+## 为什么做这个
+
+第一版发布前一天，我们发现自己 README 里的示例输出是编的。
+
+上面写的是「verified 1 / failed 0 / 1 blocking」，真跑出来是「verified 0 / failed 0 / unverified 2 / 3 blocking」。对不上，因为那段输出没跑过，是照着想要的结果写的。
+
+一个专门查「你有没有证据」的工具，自己的文档先造了一份证据。这恰好就是它要拦的那种假完成。
+
+所以这一版开头放的是真跑的结果，命令也短到你现在就能自己验一遍。背景数据来自 Stack Overflow 2025 的调查（n≈49000）：80% 的开发者在用 AI 工具，但对它准确性的信任从 40% 掉到 29%，66% 的人说修「差一点但不对」的 AI 代码比自己写更费时。评审机器人给建议，我们给能跑的证据。
+
+## 装
+
+PyPI 上的 `proofgate` 这个名字已经被一个无关项目占用了，所以暂时从源码装：
+
+```bash
+git clone https://github.com/AlanConstantine/proofgate
+cd proofgate
+pip install .
+proofgate check --base origin/main --claims .proofgate/claims.md --fail-unverified
+```
+
+后面会用 `proofgate-ci` 这个名字发到 PyPI，定了会在这里更新。
+
+## 接进 CI
 
 ```yaml
 - uses: actions/checkout@v4
@@ -65,39 +91,26 @@ Unchecked boxes are never claims. A checked box **without** a proof command is `
     fail-unverified: "true"
 ```
 
-The report is appended to the job summary and uploaded as an artifact. This repo dogfoods it: [.github/workflows/proofgate.yml](.github/workflows/proofgate.yml).
+报告写进 job summary 和 artifact。退出码 0 放行，1 拦下，2 是工具自己跑崩了。
 
-## Example output
+## 主张从哪来
 
-```
-# ProofGate report — ❌ FAIL
+勾掉的 `- [x]` 条目，从 claims 文件里读。
 
-Claims: **2** (verified 1 / failed 0 / unverified 1) · findings: **1 blocking**, 0 warning
+commit message 和 PR 描述里挖出来的完成说法，标 `confidence=low`，只进待确认清单，不会直接判红。精确率优先，宁可多问一句。
 
-## Claims
-| # | Claim | Proof command | Status |
-|---|-------|---------------|--------|
-| 1 | Add hello module | `python3 -c "import hello; ..."` | ✅ |
-| 2 | add utils | — | ⚠️ no proof |
+没写主张的改动，静态检查照跑。但工具不知道你想干什么，这一部分永远要人来补。
 
-## ❌ Blocking findings
-- **phantom-import** `src/pay.py:1` — import of `stripe_plus_ultra` does not resolve ...
-```
+## 限制
 
-See [examples/](examples/) for a full fake-completion PR that ProofGate catches.
+- 只查上面三类，别的不管。
+- 主张是你自己写的，工具验证你写下来的，不猜这个 PR「本来想干什么」。
+- `mock-masking` 是启发式，写法怪的测试可能漏过去。
+- import 解析只做了 Python，JS/TS 还没做，报告里会写明，不会假装查过。
+- 误报是这东西最致命的失败方式。评测集和精确率报告在做，数字出来之前别把它当权威。
 
-## Honest limitations (v0.1)
+## 其他
 
-- **Python import resolution only.** `phantom-import` resolves Python top-level packages (stdlib / installed / working tree). JS/TS and other ecosystems are not checked yet — they are on the roadmap, not silently skipped in your report.
-- **`mock-masking` is a heuristic.** It flags test functions that set up mocks and contain zero real calls. Genuinely weird tests can slip through; the check is conservative on purpose.
-- **`swallowed-fallback` warns, not blocks**, because some swallow-and-default patterns are legitimate. Escalate with `--strict`.
-- **Claims are self-reported.** ProofGate verifies claims you write down; it does not infer what the PR "meant" to do. LLM-assisted claim extraction is a planned v0.2 feature (owner: verification-layer design track).
-- False positives are the failure mode we care most about. The public eval set (a corpus of known-fake-completion PRs) and a precision target (≥70% of red lights confirmed as real fake completions before we call the gate "trustworthy") are tracked in [PLAN.md](PLAN.md) and [docs/ACTIONS.md](docs/ACTIONS.md).
+目标、验收口径和节点写在 [PLAN.md](PLAN.md)，工程契约在 [docs/MVP-SPEC.md](docs/MVP-SPEC.md)。
 
-## Roadmap
-
-See [PLAN.md](PLAN.md) for the 6-week plan, north-star metrics, owners, and the acceptance bar this project must clear to stay alive (external seed teams, not vibes).
-
-## License
-
-MIT — the core checker stays open source, permanently. Hosted/team features (org policy packs, dashboards, SSO) may become commercial later; the boundary is decided and documented in [PLAN.md](PLAN.md) §2 before any code is split.
+MIT 许可，核心检查器永久开源。

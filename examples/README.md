@@ -1,6 +1,19 @@
 # Example: a fake-completion PR that ProofGate blocks
 
-This directory shows what ProofGate catches. Simulate it:
+This directory shows what ProofGate catches.
+
+The quickest way, from the repo root (`demo.diff` is committed, so nothing has to be
+generated first):
+
+```bash
+python3 -m proofgate check \
+  --diff-file examples/fake-completion-pr/demo.diff \
+  --claims examples/fake-completion-pr/claims.md \
+  --fail-unverified --no-proofs
+# -> exit code 1: gate FAILS with evidence
+```
+
+To see where `demo.diff` comes from, rebuild it by hand:
 
 ```bash
 cd examples/fake-completion-pr
