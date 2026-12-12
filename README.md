@@ -4,6 +4,11 @@
 
 零第三方依赖，Python 3.10 以上，不调模型，不联网。
 
+[![tests](https://github.com/AlanConstantine/proofgate/actions/workflows/tests.yml/badge.svg)](https://github.com/AlanConstantine/proofgate/actions)
+[![proofgate self-gate](https://github.com/AlanConstantine/proofgate/actions/workflows/proofgate.yml/badge.svg)](https://github.com/AlanConstantine/proofgate/actions)
+
+![30 秒拦住一个假完成 PR](demo.gif)
+
 ## 30 秒：拦下一个假完成的 PR
 
 仓库里放了一个故意写砸的例子，声称接好了支付，还配了测试。clone 下来直接跑：
@@ -91,7 +96,12 @@ proofgate check --base origin/main --claims .proofgate/claims.md --fail-unverifi
   with:
     base: ${{ github.event.pull_request.base.sha }}
     fail-unverified: "true"
+    strict: "true"
 ```
+
+建议保留 `strict: "true"`：不开的话，第三类（吞异常）只警告不拦。
+
+这个仓库自己也在用它看门，每个 PR 的判决书在 Actions 的 proofgate job 里，报告在 artifact 里，可以点开核对。
 
 报告写进 job summary 和 artifact。退出码 0 放行，1 拦下，2 是工具自己跑崩了。
 
@@ -113,6 +123,6 @@ commit message 和 PR 描述里挖出来的完成说法，标 `confidence=low`�
 
 ## 其他
 
-目标、验收口径和节点写在 [PLAN.md](PLAN.md)，工程契约在 [docs/MVP-SPEC.md](docs/MVP-SPEC.md)。
+目标、验收口径和节点写在 [PLAN.md](PLAN.md)，工程契约在 [docs/MVP-SPEC.md](docs/MVP-SPEC.md)，更新记录在 [CHANGELOG.md](CHANGELOG.md)。
 
 MIT 许可，核心检查器永久开源。
